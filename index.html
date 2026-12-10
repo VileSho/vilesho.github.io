@@ -722,8 +722,7 @@
         </div>
       </div>
     </section>
-
-    <!-- TryHackMe Hands-On Lab Journal Section -->
+<!-- TryHackMe Hands-On Lab Journal Section -->
     <section id="thm-journal">
       <div class="section-header">
         <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.75rem;">
@@ -732,7 +731,7 @@
             <h2 class="section-title">TryHackMe Hands-On Lab Journal</h2>
           </div>
           <span class="tag" style="border-color: var(--accent-cyan); color: var(--accent-cyan);">
-            [PROGRESS: 03/15 ROOMS COMPLETED]
+            [PROGRESS: 12/15 ROOMS COMPLETED]
           </span>
         </div>
       </div>
@@ -767,82 +766,115 @@
           </div>
         </div>
 
-        <!-- PENDING: Network & System Logging (Entries 4-5) -->
-        <div class="card" style="border-left: 4px solid var(--border); opacity: 0.85;">
+        <!-- COMPLETED: Windows Security & Hardening (Entries 4-7) -->
+        <div class="card" style="border-left: 4px solid var(--accent-green);">
           <div>
             <div class="card-header">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                <span class="card-kicker">Telemetry &amp; Inspection // Entries 4–5</span>
-                <span class="tag" style="border-color: var(--accent-amber); color: var(--accent-amber); font-size: 0.7rem;">[⏳] IN PROGRESS</span>
+                <span class="card-kicker">Windows Architecture // Entries 4–7</span>
+                <span class="tag" style="border-color: var(--accent-green); color: var(--accent-green); font-size: 0.7rem;">[✔] COMPLETED</span>
               </div>
-              <h3 class="card-title">Intro to Logs &amp; Wireshark Basics</h3>
+              <h3 class="card-title">Windows Basics &amp; Fundamentals (1, 2 &amp; 3)</h3>
             </div>
             <p>
-              Parsing system authentication telemetry, Syslog aggregation, and deep packet inspection for unencrypted credential extraction.
+              Windows OS architecture, NTFS access control lists, Registry hive navigation, and built-in endpoint defense controls.
             </p>
-            <ul style="color: var(--text-muted);">
-              <li><strong>Entry 4 (Intro to Logs):</strong> Syslog hierarchy, <code>/var/log/auth.log</code>, and authentication failure audits.</li>
-              <li><strong>Entry 5 (Wireshark Basics):</strong> PCAP filter syntax, stream following, and network protocol anomaly detection.</li>
+            <ul>
+              <li><strong>Access &amp; Registry:</strong> Audited UAC elevation boundaries, NTFS permissions, and system configuration keys via <code>regedit</code> and <code>msconfig</code>.</li>
+              <li><strong>System Telemetry:</strong> Analyzed active processes, services, and resource utilization in Task Manager and Resource Monitor.</li>
+              <li><strong>Endpoint Hardening:</strong> Verified Windows Defender threat protection baselines, firewall profiles, and BitLocker drive encryption states.</li>
             </ul>
           </div>
           <div class="tag-list">
-            <span class="tag">Syslog</span>
-            <span class="tag">Wireshark</span>
-            <span class="tag">PCAP</span>
-            <span class="tag">Log Triage</span>
-          </div>
-        </div>
-
-        <!-- PENDING: Windows Architecture & Auditing (Entries 6-8) -->
-        <div class="card" style="border-left: 4px solid var(--border); opacity: 0.85;">
-          <div>
-            <div class="card-header">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                <span class="card-kicker">Windows Security // Entries 6–8</span>
-                <span class="tag" style="border-color: var(--text-muted); color: var(--text-muted); font-size: 0.7rem;">[⏳] QUEUED</span>
-              </div>
-              <h3 class="card-title">Windows Fundamentals (1, 2 &amp; 3)</h3>
-            </div>
-            <p>
-              NTFS permissions, Registry hive navigation, User Account Control (UAC), and native Windows security subsystem analysis.
-            </p>
-            <ul style="color: var(--text-muted);">
-              <li><strong>Core Components:</strong> NTFS permissions, SAM hive containment, and command-line system inspection.</li>
-              <li><strong>Hardening:</strong> Local Security Policy, Windows Defender configuration, and Task Scheduler audits.</li>
-            </ul>
-          </div>
-          <div class="tag-list">
-            <span class="tag">NTFS</span>
+            <span class="tag">NTFS ACLs</span>
             <span class="tag">Registry</span>
             <span class="tag">UAC</span>
-            <span class="tag">SecPol</span>
+            <span class="tag">Windows Defender</span>
+            <span class="tag">Event Viewer</span>
           </div>
         </div>
 
-        <!-- PENDING: Forensics & Enterprise SIEM (Entries 9-15) -->
-        <div class="card" style="border-left: 4px solid var(--border); opacity: 0.85;">
+        <!-- COMPLETED: Windows CLI & Enterprise IAM (Entries 8-9) -->
+        <div class="card" style="border-left: 4px solid var(--accent-green);">
           <div>
             <div class="card-header">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                <span class="card-kicker">DFIR &amp; SIEM // Entries 9–15</span>
-                <span class="tag" style="border-color: var(--text-muted); color: var(--text-muted); font-size: 0.7rem;">[⏳] QUEUED</span>
+                <span class="card-kicker">Enterprise IAM &amp; CLI // Entries 8–9</span>
+                <span class="tag" style="border-color: var(--accent-green); color: var(--accent-green); font-size: 0.7rem;">[✔] COMPLETED</span>
               </div>
-              <h3 class="card-title">Windows Forensics &amp; Splunk Operations</h3>
+              <h3 class="card-title">Windows Command Line &amp; Active Directory Basics</h3>
             </div>
             <p>
-              Digital artifact extraction (Prefetch, Amcache, Registry), log analysis pipelines, and enterprise SIEM incident investigation.
+              Command-line system interrogation, network diagnostics, and enterprise domain identity management in Active Directory environments.
             </p>
-            <ul style="color: var(--text-muted);">
-              <li><strong>DFIR (Entries 9–10):</strong> Execution artifacts, Shimcache, and memory timeline reconstruction.</li>
-              <li><strong>Splunk (Entries 11–15):</strong> SPL queries, incident handling, and Boss of the SOC (BOTS) triage.</li>
+            <ul>
+              <li><strong>CLI Interrogation:</strong> Enumerated host configuration, active TCP/IP sockets, and running services using <code>systeminfo</code>, <code>netstat</code>, and <code>tasklist</code>.</li>
+              <li><strong>Domain Topology:</strong> Mapped Organizational Units (OUs), Security Groups, and Domain Controller authentication workflows.</li>
+              <li><strong>Policy Enforcement:</strong> Examined Group Policy Object (GPO) inheritance and Kerberos/NTLM enterprise authentication boundaries.</li>
             </ul>
           </div>
           <div class="tag-list">
-            <span class="tag">DFIR</span>
-            <span class="tag">Amcache</span>
-            <span class="tag">Prefetch</span>
-            <span class="tag">Splunk SPL</span>
-            <span class="tag">BOTS</span>
+            <span class="tag">CMD / CLI</span>
+            <span class="tag">Active Directory</span>
+            <span class="tag">GPO</span>
+            <span class="tag">Kerberos</span>
+            <span class="tag">netstat</span>
+          </div>
+        </div>
+
+        <!-- COMPLETED: Reconnaissance & Offensive Foundations (Entries 10-11) -->
+        <div class="card" style="border-left: 4px solid var(--accent-green);">
+          <div>
+            <div class="card-header">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <span class="card-kicker">OSINT &amp; Offensive Ops // Entries 10–11</span>
+                <span class="tag" style="border-color: var(--accent-green); color: var(--accent-green); font-size: 0.7rem;">[✔] COMPLETED</span>
+              </div>
+              <h3 class="card-title">Search Skills &amp; Offensive Security Intro</h3>
+            </div>
+            <p>
+              Structured open-source intelligence gathering, search operator syntax, and initial web application exploitation methodology.
+            </p>
+            <ul>
+              <li><strong>Search Dorking:</strong> Filtered public attack surfaces, exposed directories, and technical documentation using advanced boolean search operators.</li>
+              <li><strong>CVE &amp; Exploit Lookup:</strong> Cross-referenced software vulnerabilities and public proof-of-concept advisories across security databases.</li>
+              <li><strong>Web Enumeration:</strong> Executed directory brute-forcing (<code>gobuster</code>) to uncover hidden administrative endpoints in simulated target environments.</li>
+            </ul>
+          </div>
+          <div class="tag-list">
+            <span class="tag">OSINT</span>
+            <span class="tag">Google Dorking</span>
+            <span class="tag">Gobuster</span>
+            <span class="tag">CVE Research</span>
+            <span class="tag">Recon</span>
+          </div>
+        </div>
+
+        <!-- COMPLETED: Network Traffic & PCAP Analysis (Entry 12) -->
+        <div class="card" style="border-left: 4px solid var(--accent-green);">
+          <div>
+            <div class="card-header">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <span class="card-kicker">Packet Forensics // Entry 12</span>
+                <span class="tag" style="border-color: var(--accent-green); color: var(--accent-green); font-size: 0.7rem;">[✔] COMPLETED</span>
+              </div>
+              <h3 class="card-title">Wireshark: The Basics</h3>
+            </div>
+            <p>
+              Deep packet inspection, protocol dissection, display filtering, and file carving from captured network traffic (<code>.pcapng</code>).
+            </p>
+            <ul>
+              <li><strong>Protocol Dissection:</strong> Inspected Ethernet, IPv4/IPv6 TTL headers, TCP handshakes, and cleartext HTTP payloads across multi-thousand-frame captures.</li>
+              <li><strong>Display Filtering &amp; Streams:</strong> Isolated anomalous sessions via Wireshark display filters, Expert Info warnings, and TCP/HTTP stream reassembly.</li>
+              <li><strong>Artifact Extraction:</strong> Carved embedded binary objects and raw media payloads directly from packet byte streams for forensic verification.</li>
+            </ul>
+          </div>
+          <div class="tag-list">
+            <span class="tag">Wireshark</span>
+            <span class="tag">PCAPNG</span>
+            <span class="tag">HTTP / TCP</span>
+            <span class="tag">Packet Carving</span>
+            <span class="tag">Deep Packet Inspection</span>
           </div>
         </div>
 

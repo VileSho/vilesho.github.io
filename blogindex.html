@@ -1,0 +1,157 @@
+VileSho
+vilesho.github.io
+Repository navigation
+Code
+Issues
+Pull requests
+Agents
+Actions
+Projects
+Wiki
+Security and quality
+Insights
+Settings
+vilesho.github.io/blog
+/
+index.html
+in
+main
+
+Edit
+
+Preview
+Indent mode
+
+Spaces
+Indent size
+
+2
+Line wrap mode
+
+No wrap
+Editing index.html file contents
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VileNet — kali@VileNet Cybersecurity Lab &amp; Field Notes</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#050408',
+            panel: '#0d0914',
+            panel2: '#140e1f',
+            edge: '#271c3a',
+            emerald: { DEFAULT: '#ec4899', dim: '#db2777', soft: 'rgba(236, 72, 153, 0.14)' },
+            cyber: { DEFAULT: '#6366f1', dim: '#4f46e5', soft: 'rgba(99, 102, 241, 0.15)' },
+            amber: '#facc15',
+            ink: '#f4f0fa',
+            muted: '#9d90b3'
+          },
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-void: #050408; --bg-panel: #0d0914; --bg-panel-2: #140e1f; --border-edge: #271c3a;
+      --accent-magenta: #ec4899; --accent-indigo: #6366f1; --accent-yellow: #facc15;
+      --text-ink: #f4f0fa; --text-muted: #9d90b3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background-color: var(--bg-void); color: var(--text-ink); }
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 10% 6%, rgba(236, 72, 153, 0.11), transparent 38%),
+        radial-gradient(circle at 88% 14%, rgba(99, 102, 241, 0.10), transparent 36%),
+        radial-gradient(circle at 75% 88%, rgba(250, 204, 21, 0.045), transparent 30%),
+        linear-gradient(rgba(39, 28, 58, 0.34) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(39, 28, 58, 0.34) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      background-attachment: fixed; color: var(--text-ink); min-height: 100vh; overflow-x: hidden;
+    }
+    body.scanlines::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+      background: repeating-linear-gradient(to bottom, rgba(10,14,20,0) 0px, rgba(10,14,20,0) 2px, rgba(0,0,0,0.14) 3px);
+      opacity: 0.45;
+    }
+    body.accent-indigo { --accent-primary: #818cf8; --accent-secondary: #ec4899; }
+    body:not(.accent-indigo) { --accent-primary: #ec4899; --accent-secondary: #818cf8; }
+    .glow-border { transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+    .glow-border:hover { border-color: var(--accent-primary); box-shadow: 0 0 0 1px rgba(236,72,153,0.22), 0 8px 28px rgba(99,102,241,0.12); }
+Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VileNet — kali@VileNet Cybersecurity Lab &amp; Field Notes</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#050408',
+            panel: '#0d0914',
+            panel2: '#140e1f',
+            edge: '#271c3a',
+            emerald: { DEFAULT: '#ec4899', dim: '#db2777', soft: 'rgba(236, 72, 153, 0.14)' },
+            cyber: { DEFAULT: '#6366f1', dim: '#4f46e5', soft: 'rgba(99, 102, 241, 0.15)' },
+            amber: '#facc15',
+            ink: '#f4f0fa',
+            muted: '#9d90b3'
+          },
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-void: #050408; --bg-panel: #0d0914; --bg-panel-2: #140e1f; --border-edge: #271c3a;
+      --accent-magenta: #ec4899; --accent-indigo: #6366f1; --accent-yellow: #facc15;
+      --text-ink: #f4f0fa; --text-muted: #9d90b3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background-color: var(--bg-void); color: var(--text-ink); }
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 10% 6%, rgba(236, 72, 153, 0.11), transparent 38%),
+        radial-gradient(circle at 88% 14%, rgba(99, 102, 241, 0.10), transparent 36%),
+        radial-gradient(circle at 75% 88%, rgba(250, 204, 21, 0.045), transparent 30%),
+        linear-gradient(rgba(39, 28, 58, 0.34) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(39, 28, 58, 0.34) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      background-attachment: fixed; color: var(--text-ink); min-height: 100vh; overflow-x: hidden;
+    }
+    body.scanlines::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+      background: repeating-linear-gradient(to bottom, rgba(10,14,20,0) 0px, rgba(10,14,20,0) 2px, rgba(0,0,0,0.14) 3px);
+      opacity: 0.45;
+    }
+    body.accent-indigo { --accent-primary: #818cf8; --accent-secondary: #ec4899; }
+    body:not(.accent-indigo) { --accent-primary: #ec4899; --accent-secondary: #818cf8; }
+    .glow-border { transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+    .glow-border:hover { border-color: var(--accent-primary); box-shadow: 0 0 0 1px rgba(236,72,153,0.22), 0 8px 28px rgba(99,102,241,0.12); }
+    body.accent-indigo .glow-border:hover { box-shadow: 0 0 0 1px rgba(99,102,241,0.26), 0 8px 28px rgba(236,72,153,0.11); }
+    .accent-text { color: var(--accent-primary); }
+    .accent-sec-text { color: var(--accent-secondary); }
+    .accent-bg-soft { background-color: rgba(236,72,153,0.14); border-color: rgba(236,72,153,0.42); color: #f472b6; }
+    body.accent-indigo .accent-bg-soft { background-color: rgba(99,102,241,0.16); border-color: rgba(99,102,241,0.44); color: #a5b4fc; }
+    .cursor-blink { display: inline-block; width: 0.55em; height: 1.05em; background-color: var(--accent-primary); vertical-align: -0.15em; margin-left: 2px; animation: blink 1.1s steps(2, start) infinite; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .panel-header-line { position: relative; }
+    .panel-header-line::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(236,72,153,0.65), rgba(250,204,21,0.45), rgba(99,102,241,0.55), transparent); opacity: 0.7; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #050408; }
+    ::-webkit-scrollbar-thumb { background: #271c3a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ec4899; }
+    .btop-bar-fill { background: linear-gradient(90deg, #ec4899 0%, #6366f1 78%, #facc15 100%); }
+    .code-block { background: #07050b; border: 1px solid #271c3a; }
+  </style>
+</head>
+<body class="font-mono antialiased selection:bg-emerald/30 selection:text-pink-200">
+  <header class="sticky top-0 z-40 border-b border-edge bg-void/90 backdrop-blur-md">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2 shrink-0 group">
+        <span class="h-2.5 w-2.5 rounded-full bg-emerald shadow-[0_0_10px_#ec4899] group-hover:bg-amber transition-colors"></span>
+        <span class="text-sm font-semibold tracking-tight text-ink">
+          <span class="accent-text">kali</span><span class="text-amber">@</span><span class="text-ink font-bold tracking-wide">VileNet</span><span class="text-muted">:~/</span><span class="accent-sec-text">sec.log</span>
+        </span>
+      </a>
+      <nav class="hidden md:flex items-center gap-1 text-xs" aria-label="Primary">
+        <a href="#posts" class="px-3 py-1.5 rounded-md text-muted hover:text-ink hover:bg-panel2 transition-colors">~/posts</a>
+        <a href="#labs" class="px-3 py-1.5 rounded-md text-muted hover:text-ink hover:bg-panel2 transition-colors">~/labs</a>
+        <a href="#tools" class="px-3 py-1.5 rounded-md text-muted hover:text-ink hover:bg-panel2 transition-colors">~/tools</a>
+        <a href="#about" class="px-3 py-1.5 rounded-md text-muted hover:text-ink hover:bg-panel2 transition-colors">~/whoami</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="openTerminalBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-edge bg-panel text-xs text-ink hover:border-emerald transition-colors" title="Open shell drawer (Ctrl+K)">
+          <span class="accent-text">&gt;_</span>
+          <span class="hidden sm:inline">shell</span>
+          <kbd class="hidden lg:inline-block ml-1 px-1 py-0.5 text-[10px] text-muted border border-edge rounded bg-void">⌘K</kbd>
+        </button>
+        <button id="toggleAccentBtn" type="button" class="px-2.5 py-1.5 rounded-md border border-edge bg-panel text-xs text-muted hover:text-ink hover:border-cyber transition-colors" title="Switch primary accent between Magenta and Indigo">
+          <span id="accentLabel">magenta</span>
+        </button>
+        <button id="toggleScanlinesBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md border border-edge bg-panel text-xs text-muted hover:text-ink hover:border-emerald transition-colors" title="Toggle subtle CRT scanlines">
+          crt:<span id="crtState" class="ml-1 text-muted">off</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-1.5 rounded-md border border-edge bg-panel text-muted hover:text-ink" aria-label="Toggle menu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t border-edge bg-panel px-4 py-2 space-y-1 text-xs">
+      <a href="#posts" class="block px-3 py-2 rounded text-muted hover:text-ink hover:bg-panel2 mobile-nav-link">~/posts</a>
+      <a href="#labs" class="block px-3 py-2 rounded text-muted hover:text-ink hover:bg-panel2 mobile-nav-link">~/labs</a>
+      <a href="#tools" class="block px-3 py-2 rounded text-muted hover:text-ink hover:bg-panel2 mobile-nav-link">~/tools</a>
+      <a href="#about" class="block px-3 py-2 rounded text-muted hover:text-ink hover:bg-panel2 mobile-nav-link">~/whoami</a>
+      <button id="mobileScanlinesBtn" type="button" class="w-full text-left px-3 py-2 rounded text-muted hover:text-ink hover:bg-panel2">toggle crt scanlines</button>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-12">
+    <section class="rounded-xl border border-edge bg-panel/95 overflow-hidden shadow-2xl panel-header-line">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-edge bg-panel2/80 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald/85"></span>
+          <span class="ml-2 text-muted truncate">zsh — <span class="text-ink font-semibold">VileNet</span> : ~/blog</span>
+        </div>
+        <span id="liveClock" class="text-[11px] text-muted tabular-nums">--:--:--</span>
+      </div>
+      <div class="p-5 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="text-xs sm:text-sm leading-relaxed">
+            <div class="text-cyber">┌──(<span class="text-emerald font-bold">kali㉿VileNet</span>)-[<span class="text-amber">~/sec.log</span>]</div>
+            <div class="flex items-center flex-wrap gap-x-1.5">
+              <span class="text-cyber">└─</span><span class="text-amber font-bold">$</span>
+              <span class="text-ink">cat ./motd.txt</span><span class="cursor-blink" aria-hidden="true"></span>
+            </div>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-ink leading-tight">Packet captures, disk artifacts, and <span class="accent-text">bare-metal</span> field notes.</h1>
+          <p class="font-sans text-sm sm:text-base text-muted max-w-2xl leading-relaxed">Cybersecurity journal on <span class="font-mono text-amber text-xs sm:text-sm">VileNet</span> covering Tier 1 SOC triage, Windows forensics, local Kibana setups, Python/SQLite tooling, and hands-on lab writeups.</p>
+          <div class="flex flex-wrap items-center gap-3 pt-1 text-xs">
+            <a href="#posts" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald text-void font-semibold hover:bg-emerald/90 transition-colors"><span>./read_entries.sh</span><span aria-hidden="true">→</span></a>
+            <button id="heroTerminalBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-edge bg-panel2 text-ink hover:border-cyber transition-colors"><span class="accent-sec-text">$</span><span>launch interactive shell</span></button>
+          </div>
+        </div>
+        <div class="lg:col-span-4 rounded-lg border border-edge bg-void/80 p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b border-edge pb-2">
+            <span class="text-cyber font-semibold">btop :: VileNet</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber/15 text-amber border border-amber/35 text-[10px]">ONLINE</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded border border-edge/80 bg-panel/70 p-2.5"><div class="text-[10px] text-muted uppercase">entries</div><div id="statPosts" class="text-lg font-bold text-ink mt-0.5">0</div></div>
+            <div class="rounded border border-edge/80 bg-panel/70 p-2.5"><div class="text-[10px] text-muted uppercase">bookmarked</div><div id="statBookmarks" class="text-lg font-bold accent-text mt-0.5">0</div></div>
+          </div>
+          <div class="space-y-2 pt-1">
+            <div><div class="flex justify-between text-[11px] mb-1"><span class="text-muted">DFIR / Forensics</span><span class="text-emerald">active</span></div><div class="h-1.5 rounded-full bg-panel2 overflow-hidden"><div class="h-full btop-bar-fill w-[82%] rounded-full"></div></div></div>
+            <div><div class="flex justify-between text-[11px] mb-1"><span class="text-muted">SOC / SIEM (Kibana)</span><span class="text-cyber">in progress</span></div><div class="h-1.5 rounded-full bg-panel2 overflow-hidden"><div class="h-full btop-bar-fill w-[64%] rounded-full"></div></div></div>
+            <div><div class="flex justify-between text-[11px] mb-1"><span class="text-muted">Python &amp; SQLite Tooling</span><span class="text-emerald">building</span></div><div class="h-1.5 rounded-full bg-panel2 overflow-hidden"><div class="h-full btop-bar-fill w-[76%] rounded-full"></div></div></div>
+          </div>
+          <div class="pt-1 flex items-center justify-between text-[10px] text-muted border-t border-edge/70"><span>host: bare-metal kali</span><span>repo: VileSho</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="posts" class="space-y-5 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-edge pb-4">
+        <div><p class="text-xs accent-text mb-1">$ ls -lt ~/sec.log/posts</p><h2 class="text-xl sm:text-2xl font-bold text-ink">Dispatches &amp; Writeups</h2></div>
+        <div class="flex items-center gap-2 text-xs">
+          <button id="bookmarkFilterBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-edge bg-panel text-muted hover:text-ink transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            <span>saved (<span id="savedBtnCount">0</span>)</span>
+          </button>
+          <select id="sortSelect" aria-label="Sort posts" class="px-2.5 py-1.5 rounded-md border border-edge bg-panel text-ink text-xs focus:outline-none focus:border-emerald">
+            <option value="newest">sort: newest</option>
+            <option value="oldest">sort: oldest</option>
+            <option value="readtime">sort: read time</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-col md:flex-row gap-3 md:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs accent-text">grep</span>
+          <input id="searchInput" type="search" placeholder="title, tool, command, tag..." class="w-full pl-14 pr-3 py-2 rounded-lg border border-edge bg-panel text-xs text-ink placeholder:text-muted/70 focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald/30 transition-colors">
+        </div>
+        <div id="categoryChips" class="flex flex-wrap gap-1.5 text-xs" role="tablist" aria-label="Filter posts by category"></div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-muted">
+        <span id="resultsCount">Showing 0 entries</span>
+        <button id="clearFiltersBtn" type="button" class="hidden text-cyber hover:underline">reset filters</button>
+      </div>
+      <div id="postsGrid" class="grid md:grid-cols-2 gap-4"></div>
+      <div id="emptyState" class="hidden rounded-xl border border-dashed border-edge bg-panel/60 p-10 text-center space-y-2">
+        <p class="text-sm text-ink">grep: no matches found in <span class="accent-text">~/sec.log/posts</span></p>
+        <p class="font-sans text-xs text-muted">Try clearing your search term or switching back to all categories.</p>
+        <button id="emptyResetBtn" type="button" class="mt-2 px-3 py-1.5 rounded-md border border-edge bg-panel2 text-xs text-ink hover:border-emerald">show all posts</button>
+      </div>
+    </section>
+
+    <section id="labs" class="space-y-5 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-edge pb-4">
+        <div><p class="text-xs accent-sec-text mb-1">$ cat ~/labs/status.log</p><h2 class="text-xl sm:text-2xl font-bold text-ink">Hands-On Lab Tracker</h2></div>
+        <div id="labFilterBtns" class="flex flex-wrap gap-1.5 text-xs">
+          <button data-lab-filter="all" class="lab-filter-btn px-2.5 py-1 rounded border accent-bg-soft">all</button>
+          <button data-lab-filter="completed" class="lab-filter-btn px-2.5 py-1 rounded border border-edge bg-panel text-muted hover:text-ink">completed</button>
+          <button data-lab-filter="active" class="lab-filter-btn px-2.5 py-1 rounded border border-edge bg-panel text-muted hover:text-ink">in progress</button>
+        </div>
+      </div>
+      <div id="labsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <section id="tools" class="space-y-5 scroll-mt-20">
+      <div class="border-b border-edge pb-4">
+        <p class="text-xs accent-text mb-1">$ which wireshark autopsy kibana burpsuite</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink">Bench &amp; Toolbelt</h2>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="rounded-lg border border-edge bg-panel p-4 space-y-2 glow-border">
+          <div class="flex items-center justify-between"><span class="font-semibold text-ink">DFIR Suite</span><span class="text-emerald">01</span></div>
+          <p class="font-sans text-xs text-muted leading-relaxed">Windows artifact triage and disk imaging analysis.</p>
+          <div class="flex flex-wrap gap-1 pt-1">
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">Autopsy</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">PECmd.exe</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">SBECmd.exe</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">ShellBags</span>
+          </div>
+        </div>
+        <div class="rounded-lg border border-edge bg-panel p-4 space-y-2 glow-border">
+          <div class="flex items-center justify-between"><span class="font-semibold text-ink">Packet &amp; Web</span><span class="text-cyber">02</span></div>
+          <p class="font-sans text-xs text-muted leading-relaxed">Traffic inspection, stream reconstruction, and proxy testing.</p>
+          <div class="flex flex-wrap gap-1 pt-1">
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">Wireshark</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">tcpdump</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">Burp Suite</span>
+          </div>
+        </div>
+        <div class="rounded-lg border border-edge bg-panel p-4 space-y-2 glow-border">
+          <div class="flex items-center justify-between"><span class="font-semibold text-ink">SIEM &amp; Data</span><span class="text-emerald">03</span></div>
+          <p class="font-sans text-xs text-muted leading-relaxed">Local log dashboards, SQL querying, and vault forensics.</p>
+          <div class="flex flex-wrap gap-1 pt-1">
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">Kibana</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">SQLite</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">MariaDB</span>
+          </div>
+        </div>
+        <div class="rounded-lg border border-edge bg-panel p-4 space-y-2 glow-border">
+          <div class="flex items-center justify-between"><span class="font-semibold text-ink">Environments</span><span class="text-cyber">04</span></div>
+          <p class="font-sans text-xs text-muted leading-relaxed">Bare-metal hosts, virtualization labs, and offline AI tooling.</p>
+          <div class="flex flex-wrap gap-1 pt-1">
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">Kali Linux</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">Parrot OS</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">VMware</span>
+            <span class="px-1.5 py-0.5 rounded bg-panel2 border border-edge text-[10px]">KVM</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="scroll-mt-20">
+      <div class="rounded-xl border border-edge bg-panel overflow-hidden">
+        <div class="px-4 py-2 border-b border-edge bg-panel2/80 text-xs text-muted flex items-center justify-between">
+          <span>whoami — profile.conf</span><span class="text-emerald">read-only</span>
+        </div>
+        <div class="p-5 sm:p-6 grid md:grid-cols-12 gap-6 items-start">
+          <div class="md:col-span-8 space-y-3">
+            <h2 class="text-lg sm:text-xl font-bold text-ink">Shoshana Abernethy <span class="text-muted font-normal text-sm">// VileSho</span></h2>
+            <p class="font-sans text-sm text-muted leading-relaxed">Cybersecurity student and SOC-track builder documenting hands-on labs, DFIR workflows, local tooling experiments, and bilingual technical guides. Everything here is written from the perspective of learning by breaking, inspecting, and taking careful notes on <span class="font-mono text-amber text-xs">kali@VileNet</span>.</p>
+            <div class="flex flex-wrap gap-2 pt-1 text-xs">
+              <a href="https://vilesho.github.io" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-md border border-edge bg-panel2 text-ink hover:border-emerald transition-colors">VileSho.github.io ↗</a>
+              <a href="https://github.com/VileSho/Burn" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-md border border-edge bg-panel2 text-ink hover:border-cyber transition-colors">github.com/VileSho/Burn ↗</a>
+            </div>
+          </div>
+          <div class="md:col-span-4 rounded-lg border border-edge bg-void p-4 text-xs space-y-1.5">
+            <div><span class="text-muted">user:</span> <span class="text-ink">kali</span></div>
+            <div><span class="text-muted">host:</span> <span class="accent-sec-text">VileNet</span></div>
+            <div><span class="text-muted">shell:</span> <span class="text-ink">zsh + btop</span></div>
+            <div><span class="text-muted">palette:</span> <span class="text-emerald">#ec4899</span> / <span class="text-cyber">#6366f1</span> / <span class="text-amber">#facc15</span></div>
+            <div><span class="text-muted">bg:</span> <span class="text-ink">#050408</span></div>
+            <div><span class="text-muted">frameworks:</span> <span class="text-ink">MITRE, NIST 800-53</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-12 border-t border-edge bg-panel/60">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+      <div><span class="accent-text">kali@VileNet</span>:<span class="text-amber">~</span>$ echo "built with zero trackers, black &amp; magenta"</div>
+      <div>© 2026 VileSho · sec.log</div>
+    </div>
+  </footer>
+
+  <div id="articleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-void/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-xl border border-edge bg-panel shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-edge bg-panel2 shrink-0 text-xs">
+        <div class="flex items-center gap-2 min-w-0"><span class="accent-text shrink-0">$ cat</span><span id="modalSlug" class="text-muted truncate">entry.md</span></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modalFontToggle" type="button" class="px-2 py-1 rounded border border-edge bg-panel text-muted hover:text-ink" title="Toggle body font between Sans and Mono">font: <span id="modalFontState">sans</span></button>
+          <button id="modalBookmarkBtn" type="button" class="px-2 py-1 rounded border border-edge bg-panel text-muted hover:text-emerald transition-colors">save</button>
+          <button id="closeModalBtn" type="button" class="px-2.5 py-1 rounded border border-edge bg-panel text-ink hover:border-red-400 hover:text-red-300 transition-colors" aria-label="Close article">esc ✕</button>
+        </div>
+      </div>
+      <div id="modalBodyScroll" class="overflow-y-auto p-5 sm:p-8 space-y-6">
+        <header class="space-y-3 border-b border-edge pb-5">
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <span id="modalCategory" class="px-2 py-0.5 rounded border accent-bg-soft uppercase"></span>
+            <span id="modalDate" class="text-muted"></span>
+            <span class="text-edge">•</span>
+            <span id="modalReadTime" class="text-muted"></span>
+          </div>
+          <h2 id="modalTitle" class="text-xl sm:text-2xl font-bold text-ink leading-snug"></h2>
+          <div id="modalTags" class="flex flex-wrap gap-1.5 text-[11px] text-muted"></div>
+        </header>
+        <article id="modalContent" class="font-sans text-sm sm:text-[15px] text-ink/90 leading-relaxed space-y-5"></article>
+      </div>
+      <div class="flex items-center justify-between px-4 py-3 border-t border-edge bg-panel2/80 text-xs shrink-0">
+        <button id="prevPostBtn" type="button" class="px-3 py-1.5 rounded border border-edge bg-panel text-muted hover:text-ink hover:border-emerald disabled:opacity-40 disabled:pointer-events-none">← prev</button>
+        <span id="modalIndex" class="text-muted tabular-nums">1 / 8</span>
+        <button id="nextPostBtn" type="button" class="px-3 py-1.5 rounded border border-edge bg-panel text-muted hover:text-ink hover:border-emerald disabled:opacity-40 disabled:pointer-events-none">next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="terminalModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-void/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Interactive VileNet shell">
+    <div class="w-full max-w-2xl rounded-xl border border-emerald/40 bg-void shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-edge bg-panel2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald"></span>
+          <span class="ml-2 text-ink">VileNet — kali@VileNet interactive shell</span>
+        </div>
+        <button id="closeTerminalBtn" type="button" class="px-2 py-0.5 rounded border border-edge bg-panel text-muted hover:text-ink">close ✕</button>
+      </div>
+      <div id="terminalOutput" class="p-4 overflow-y-auto flex-1 space-y-2 text-xs leading-relaxed min-h-[240px]"></div>
+      <div class="px-4 py-2 border-t border-edge/80 bg-panel/60 flex flex-wrap gap-1.5 text-[11px]">
+        <span class="text-muted mr-1">quick:</span>
+        <button type="button" data-cmd="help" class="quick-cmd px-2 py-0.5 rounded border border-edge bg-panel2 text-cyber hover:border-cyber">help</button>
+        <button type="button" data-cmd="ls" class="quick-cmd px-2 py-0.5 rounded border border-edge bg-panel2 text-emerald hover:border-emerald">ls</button>
+        <button type="button" data-cmd="whoami" class="quick-cmd px-2 py-0.5 rounded border border-edge bg-panel2 text-ink hover:border-emerald">whoami</button>
+        <button type="button" data-cmd="accent" class="quick-cmd px-2 py-0.5 rounded border border-edge bg-panel2 text-ink hover:border-cyber">accent</button>
+        <button type="button" data-cmd="crt" class="quick-cmd px-2 py-0.5 rounded border border-edge bg-panel2 text-ink hover:border-emerald">crt</button>
+        <button type="button" data-cmd="clear" class="quick-cmd px-2 py-0.5 rounded border border-edge bg-panel2 text-muted hover:text-ink">clear</button>
+      </div>
+      <form id="terminalForm" class="flex items-center gap-2 px-4 py-3 border-t border-edge bg-panel">
+        <span class="text-xs text-emerald shrink-0">kali@VileNet:<span class="text-amber">~</span>$</span>
+        <input id="terminalInput" type="text" autocomplete="off" spellcheck="false" placeholder="type 'help' or 'cat <slug>'..." class="flex-1 bg-transparent text-xs text-ink focus:outline-none placeholder:text-muted/60">
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[70] px-4 py-2.5 rounded-lg border border-emerald/40 bg-panel2 text-xs text-ink shadow-xl"></div>
+
+  <script>
+    const POSTS = [
+      {
+        id: 'ez-tools-win-forensics-2', slug: 'windows-forensics-ez-tools.md',
+        title: 'Windows Forensics 2: ShellBags & Prefetch with EZ Tools', category: 'DFIR',
+        date: '2026-12-18', readTime: 6, tags: ['EZ Tools', 'PECmd', 'SBECmd', 'ShellBags', 'TryHackMe'],
+        summary: 'Practical command notes for parsing execution history and folder access artifacts using PECmd.exe, SBECmd.exe, and ShellBags Explorer.',
+        sections: [
+          { heading: 'Why Execution & Folder Artifacts Matter', body: 'When triaging a Windows workstation, pairing Prefetch files with ShellBags helps distinguish what actually executed from which directories a user browsed—even when files or removable drives are no longer present.' },
+          { heading: 'Parsing Prefetch with PECmd.exe', body: 'Point PECmd at the extracted Prefetch directory and export both CSV timelines for fast filtering and Timeline Explorer review.', code: 'PECmd.exe -d "C:\\Evidence\\Windows\\Prefetch" --csv "C:\\Output" --csvf prefetch_out.csv' },
+          { heading: 'Inspecting ShellBags', body: 'Load the user’s UsrClass.dat and NTUSER.DAT hives with SBECmd.exe (for batch CSV output) or ShellBags Explorer (for interactive tree inspection) to trace accessed folders and timestamps.', code: 'SBECmd.exe -d "C:\\Evidence\\Users\\Analyst" --csv "C:\\Output"' },
+          { heading: 'Triage Checklist', bullets: ['Verify timestamps are converted to UTC before correlating with event logs.', 'Flag Prefetch entries executing from Temp, AppData, or unexpected writable paths.', 'Cross-reference ShellBags folder paths against USB or network share indicators.'] }
+        ]
+      },
+      {
+        id: 'autopsy-case-triage', slug: 'autopsy-timeline-triage.md',
+        title: 'Autopsy Case Setup & Timeline Triage Workflow', category: 'DFIR',
+        date: '2026-12-15', readTime: 5, tags: ['Autopsy', 'Disk Forensics', 'Timeline', 'DFIR'],
+        summary: 'Structuring an Autopsy ingest pipeline, managing noisy modules, and narrowing down key user activity without drowning in raw artifacts.',
+        sections: [
+          { heading: 'Clean Case Initialization', body: 'Start by creating a dedicated case directory separate from the raw image, documenting image hashes, and confirming the target system’s time zone before running ingest modules.' },
+          { heading: 'High-Signal First Pass', bullets: ['Recent Activity for browser history, downloads, and LNK files.', 'Keyword Search tuned for specific hostnames, domains, or incident terms.', 'Hash Lookup to separate known-good OS binaries from outliers.'] },
+          { heading: 'Pivot via Timeline', body: 'Once you spot a suspicious download or execution time, switch to Autopsy’s Timeline view and bracket a tight window around that event to surface adjacent file drops and registry touches.' }
+        ]
+      },
+      {
+        id: 'kibana-local-setup', slug: 'local-kibana-first-dashboards.md',
+        title: 'First Hours with Local Kibana for Log Searching', category: 'SOC / SIEM',
+        date: '2026-12-12', readTime: 4, tags: ['Kibana', 'SIEM', 'SOC', 'KQL'],
+        summary: 'Notes from standing up Kibana locally, learning Discover filters, and drafting clear starter visualizations for Tier 1 log triage.',
+        sections: [
+          { heading: 'Getting Oriented in Discover', body: 'The fastest way to build muscle memory in Kibana is pinning high-signal columns early—timestamp, source IP, destination port, event action, and hostname—so repeated queries stay scannable.' },
+          { heading: 'Starter KQL Patterns', body: 'Keep a small scratchpad of reusable KQL filters for authentication noise, DNS anomalies, and process execution spikes.', code: 'event.category: "authentication" and event.outcome: "failure"\nprocess.name: ("powershell.exe" or "cmd.exe") and not user.name: "SYSTEM"' },
+          { heading: 'Keeping Dashboards Focused', body: 'Every panel should answer one question: volume over time, top talkers, or rare failures. Fewer panels with crisp labels beat overcrowded wallboards during live triage.' }
+        ]
+      },
+      {
+        id: 'wireshark-packet-notes', slug: 'wireshark-display-filter-notes.md',
+        title: 'Wireshark Packet Inspection: Practical Display Filters', category: 'Network',
+        date: '2026-12-08', readTime: 5, tags: ['Wireshark', 'PCAP', 'TCP', 'Network'],
+        summary: 'Core Wireshark display filters, TCP stream reconstruction habits, and quick sanity checks when opening an unfamiliar PCAP capture.',
+        sections: [
+          { heading: 'Start Wide, Filter Tight', body: 'Begin with Protocol Hierarchy and Conversations to map the loudest hosts and unexpected ports before writing targeted display filters.' },
+          { heading: 'Handy Display Filter Snippets', body: 'These filters cut out background chatter while keeping retransmissions, cleartext protocols, and DNS lookups easy to follow.', code: 'dns.qry.name contains "login"\nhttp.request.method == "POST"\ntcp.flags.syn == 1 && tcp.flags.ack == 0' },
+          { heading: 'Follow Stream & Export Objects', body: 'When a flow stands out, inspect Follow → TCP Stream to read the session inline, then use File → Export Objects (HTTP/SMB) cautiously in an isolated lab folder for hashing.' }
+        ]
+      },
+      {
+        id: 'scry-shell-sqlite', slug: 'scry-shell-sqlite-forensics.md',
+        title: 'Inside Scry Shell: SQLite Forensics in Python', category: 'Tooling',
+        date: '2026-12-04', readTime: 7, tags: ['Python', 'SQLite', 'VileSho/Burn', 'CLI'],
+        summary: 'Design notes from building make_vault.py and scry_shell.py—an interactive SQLite database forensics practice lab in VileSho/Burn.',
+        sections: [
+          { heading: 'Why Build a Local Practice Vault', body: 'Reading real-world browser and app artifacts means reading SQLite databases comfortably. Building a synthetic vault with make_vault.py makes it easy to rehearse queries without risking real evidence.' },
+          { heading: 'Interactive Query Loop', body: 'scry_shell.py wraps SQLite inspection in a themed terminal shell with quick schema commands, making it feel closer to a live lab exercise than a static worksheet.', code: 'python3 make_vault.py --reset\npython3 scry_shell.py --vault ./sample_vault.db' },
+          { heading: 'Next Iterations', bullets: ['Add WAL file inspection exercises and unallocated page checks.', 'Bundle guided verification hints for students practicing SQL joins.'] }
+        ]
+      },
+      {
+        id: 'project-tsukasa-ollama', slug: 'project-tsukasa-airgapped-kali.md',
+        title: 'Project Tsukasa: Air-Gapped Coding Assistant on Kali', category: 'Tooling',
+        date: '2026-12-01', readTime: 6, tags: ['Ollama', 'Python', 'CustomTkinter', 'Kali'],
+        summary: 'Running an offline CustomTkinter assistant via local Ollama on kamigawa, with curated cheat-sheet injection for Python, Bash, SQL, and Rust.',
+        sections: [
+          { heading: 'Offline by Design', body: 'When working inside air-gapped lab VMs or bare-metal Kali setups without cloud access, having a local model wired straight into Ollama keeps quick syntax checks and Bash refactors available offline.' },
+          { heading: 'Prompt Injection via Cheat Sheets', body: 'A dropdown selector swaps concise language and security cheat sheets—covering Python, Ducky Script, Bash, SQL, Java, C/C++, PowerShell, and Rust—directly into the local system prompt.' },
+          { heading: 'Paired Reading Tracks', body: 'Alongside the assistant UI, the project organizes structured lesson plans inside an epitaph of twilight subfolder for deeper self-study sessions.' }
+        ]
+      },
+      {
+        id: 'copilot-kali-bilingual', slug: 'github-copilot-kali-en-es.md',
+        title: 'GitHub Copilot on Kali Linux: Bilingual Guide Notes', category: 'Notes',
+        date: '2026-11-28', readTime: 4, tags: ['Kali Linux', 'EN / ES', 'Documentation', 'GitHub'],
+        summary: 'Lessons from writing and formatting matching English and Spanish illustrated installation guides for GitHub Copilot on Kali.',
+        sections: [
+          { heading: 'Writing for Two Languages', body: 'Translating technical documentation cleanly means keeping CLI flags, file paths, and error messages verbatim while making procedural steps read naturally in both English and Spanish.' },
+          { heading: 'Repository Layout', body: 'Both PDF guides (github_copilot_kali_guide_en.pdf and github_copilot_kali_guide_es.pdf) live alongside a portfolio README.md on GitHub so readers can grab either version immediately.' }
+        ]
+      },
+      {
+        id: 'active-directory-basics', slug: 'active-directory-soc-notes.md',
+        title: 'Active Directory Basics for Tier 1 SOC Triage', category: 'Network',
+        date: '2026-11-22', readTime: 5, tags: ['Active Directory', 'Kerberos', 'MITRE ATT&CK', 'SOC'],
+        summary: 'Mapping core AD concepts—domains, OUs, GPOs, Kerberos vs. NTLM—to what actually shows up in authentication alerts.',
+        sections: [
+          { heading: 'Core Hierarchy at a Glance', bullets: ['Forest & Domain: security and replication boundaries.', 'Organizational Units (OUs): containers for delegating control and linking GPOs.', 'Group Policy Objects (GPOs): centralized configuration pushed to users and hosts.'] },
+          { heading: 'Why Auth Protocol Context Matters', body: 'Spotting unexpected NTLM fallback or unusual service ticket requests becomes far easier once you know which services legitimately rely on Kerberos and how normal logon sequences look.' }
+        ]
+      }
+    ];
+
+    const LABS = [
+      { name: 'Linux Fundamentals 1–3', track: 'Cyber Security 101', status: 'completed', tag: 'Linux' },
+      { name: 'Windows Fundamentals 1–3', track: 'Cyber Security 101', status: 'completed', tag: 'Windows' },
+      { name: 'Wireshark: The Basics', track: 'SOC Level 1', status: 'completed', tag: 'PCAP' },
+      { name: 'Active Directory Basics', track: 'Network', status: 'completed', tag: 'AD' },
+      { name: 'Windows Forensics 1 & 2', track: 'DFIR', status: 'completed', tag: 'EZ Tools' },
+      { name: 'Autopsy Disk Forensics', track: 'DFIR', status: 'completed', tag: 'Autopsy' },
+      { name: 'Kibana Log Dashboards', track: 'Local Lab', status: 'active', tag: 'SIEM' },
+      { name: 'Scry Shell (VileSho/Burn)', track: 'Local Lab', status: 'active', tag: 'SQLite' },
+      { name: 'Cryptography Basics Notes', track: 'Lab Journal', status: 'active', tag: 'Crypto' }
+    ];
+
+    const CATEGORIES = ['All', 'DFIR', 'SOC / SIEM', 'Network', 'Tooling', 'Notes'];
+    const state = { category: 'All', search: '', sort: 'newest', onlySaved: false, labFilter: 'all', accent: 'magenta', crt: false, modalFont: 'sans', activePostId: null, bookmarks: loadBookmarks() };
+
+    function loadBookmarks() { try { const r = localStorage.getItem('kamigawa_sec_bookmarks'); const p = r ? JSON.parse(r) : []; return Array.isArray(p) ? p : []; } catch { return []; } }
+    function saveBookmarks() { try { localStorage.setItem('kamigawa_sec_bookmarks', JSON.stringify(state.bookmarks)); } catch {} }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.add('hidden'), 2200); }
+    function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function copyText(text, label) {
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(() => showToast(label || 'copied to clipboard')).catch(() => fallbackCopy(text, label)); }
+      else { fallbackCopy(text, label); }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(label || 'copied to clipboard'); } catch { showToast('unable to copy'); }
+      document.body.removeChild(ta);
+    }
+
+    function getFilteredPosts() {
+      const q = state.search.trim().toLowerCase();
+      let list = POSTS.filter(p => {
+        if (state.category !== 'All' && p.category !== state.category) return false;
+        if (state.onlySaved && !state.bookmarks.includes(p.id)) return false;
+        if (q && ![p.title, p.summary, p.category, p.slug, ...p.tags].join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      }).slice();
+      if (state.sort === 'newest') list.sort((a, b) => b.date.localeCompare(a.date));
+      else if (state.sort === 'oldest') list.sort((a, b) => a.date.localeCompare(b.date));
+      else if (state.sort === 'readtime') list.sort((a, b) => a.readTime - b.readTime);
+      return list;
+    }
+
+    function renderStats() {
+      document.getElementById('statPosts').textContent = String(POSTS.length);
+      document.getElementById('statBookmarks').textContent = String(state.bookmarks.length);
+      document.getElementById('savedBtnCount').textContent = String(state.bookmarks.length);
+    }
+
+    function renderCategoryChips() {
+      const wrap = document.getElementById('categoryChips');
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        const cls = active ? 'accent-bg-soft border' : 'border border-edge bg-panel text-muted hover:text-ink hover:border-edge';
+        return `<button type="button" role="tab" aria-selected="${active}" data-category="${escapeHtml(cat)}" class="px-2.5 py-1.5 rounded-md transition-colors ${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { state.category = btn.dataset.category; renderCategoryChips(); renderPosts(); }));
+    }
+
+    function renderPosts() {
+      const list = getFilteredPosts();
+      const grid = document.getElementById('postsGrid');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('clearFiltersBtn').classList.toggle('hidden', !(state.category !== 'All' || state.search.trim() !== '' || state.onlySaved));
+      document.getElementById('resultsCount').textContent = `Showing ${list.length} of ${POSTS.length} entries`;
+      if (!list.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(post => {
+        const saved = state.bookmarks.includes(post.id);
+        return `
+          <article class="group rounded-xl border border-edge bg-panel p-5 flex flex-col justify-between gap-4 glow-border">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded border accent-bg-soft uppercase">${escapeHtml(post.category)}</span>
+                  <span class="text-muted tabular-nums">${escapeHtml(post.date)}</span>
+                </div>
+                <button type="button" data-bookmark="${escapeHtml(post.id)}" class="p-1 rounded hover:bg-panel2 transition-colors ${saved ? 'text-emerald' : 'text-muted hover:text-ink'}" title="${saved ? 'Remove bookmark' : 'Save entry'}" aria-label="${saved ? 'Remove bookmark' : 'Save entry'}">
+                  <svg class="w-4 h-4" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                </button>
+              </div>
+              <div>
+                <button type="button" data-open-post="${escapeHtml(post.id)}" class="text-left w-full group-hover:text-emerald transition-colors"><h3 class="text-base font-bold text-ink leading-snug">${escapeHtml(post.title)}</h3></button>
+                <p class="font-sans text-xs sm:text-sm text-muted mt-2 leading-relaxed">${escapeHtml(post.summary)}</p>
+              </div>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-edge/70">
+              <div class="flex flex-wrap gap-1.5 text-[10px] text-muted">${post.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-void border border-edge/80">#${escapeHtml(t)}</span>`).join('')}</div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-muted">${post.readTime} min read</span>
+                <button type="button" data-open-post="${escapeHtml(post.id)}" class="inline-flex items-center gap-1 accent-sec-text hover:underline font-medium"><span>cat entry</span><span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+      grid.querySelectorAll('[data-open-post]').forEach(el => el.addEventListener('click', () => openPostModal(el.dataset.openPost)));
+      grid.querySelectorAll('[data-bookmark]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); toggleBookmark(btn.dataset.bookmark); }));
+    }
+
+    function toggleBookmark(id) {
+      const idx = state.bookmarks.indexOf(id);
+      if (idx >= 0) { state.bookmarks.splice(idx, 1); showToast('removed from saved'); }
+      else { state.bookmarks.push(id); showToast('saved to reading list'); }
+      saveBookmarks(); renderStats(); renderPosts();
+      if (state.activePostId === id) updateModalBookmarkBtn();
+    }
+
+    function updateModalBookmarkBtn() {
+      const btn = document.getElementById('modalBookmarkBtn');
+      const saved = state.bookmarks.includes(state.activePostId);
+      btn.textContent = saved ? 'saved ★' : 'save';
+      btn.className = saved ? 'px-2 py-1 rounded border accent-bg-soft transition-colors' : 'px-2 py-1 rounded border border-edge bg-panel text-muted hover:text-emerald transition-colors';
+    }
+
+    function openPostModal(id) {
+      const index = POSTS.findIndex(p => p.id === id);
+      if (index === -1) return;
+      const post = POSTS[index];
+      state.activePostId = post.id;
+      document.getElementById('modalSlug').textContent = post.slug;
+      document.getElementById('modalCategory').textContent = post.category;
+      document.getElementById('modalDate').textContent = post.date;
+      document.getElementById('modalReadTime').textContent = `${post.readTime} min read`;
+      document.getElementById('modalTitle').textContent = post.title;
+      document.getElementById('modalTags').innerHTML = post.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-void border border-edge">#${escapeHtml(t)}</span>`).join('');
+      document.getElementById('modalIndex').textContent = `${index + 1} / ${POSTS.length}`;
+      document.getElementById('prevPostBtn').disabled = index === 0;
+      document.getElementById('nextPostBtn').disabled = index === POSTS.length - 1;
+      const content = document.getElementById('modalContent');
+      content.innerHTML = post.sections.map((sec, sIdx) => {
+        let html = `<section class="space-y-2.5"><h3 class="font-mono text-sm sm:text-base font-semibold text-ink flex items-center gap-2"><span class="accent-text">##</span><span>${escapeHtml(sec.heading)}</span></h3>`;
+        if (sec.body) html += `<p class="text-muted leading-relaxed">${escapeHtml(sec.body)}</p>`;
+        if (sec.bullets && sec.bullets.length) html += `<ul class="space-y-1.5 pl-4 text-muted list-disc marker:text-emerald">${sec.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`;
+        if (sec.code) html += `<div class="code-block rounded-lg overflow-hidden my-2"><div class="flex items-center justify-between px-3 py-1.5 border-b border-edge bg-panel2/70 text-[11px] font-mono"><span class="text-cyber">shell</span><button type="button" data-copy-idx="${sIdx}" class="copy-code-btn text-muted hover:text-emerald transition-colors">copy</button></div><pre class="p-3 overflow-x-auto font-mono text-xs text-pink-200 leading-relaxed"><code>${escapeHtml(sec.code)}</code></pre></div>`;
+        return html + `</section>`;
+      }).join('');
+      content.querySelectorAll('.copy-code-btn').forEach(btn => btn.addEventListener('click', () => copyText(post.sections[Number(btn.dataset.copyIdx)].code || '', 'snippet copied')));
+      applyModalFont(); updateModalBookmarkBtn();
+      document.getElementById('modalBodyScroll').scrollTop = 0;
+      document.getElementById('articleModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePostModal() { document.getElementById('articleModal').classList.add('hidden'); state.activePostId = null; document.body.style.overflow = ''; }
+    function applyModalFont() {
+      const content = document.getElementById('modalContent');
+      const label = document.getElementById('modalFontState');
+      if (state.modalFont === 'mono') { content.classList.remove('font-sans'); content.classList.add('font-mono', 'text-xs', 'sm:text-[13px]'); label.textContent = 'mono'; }
+      else { content.classList.remove('font-mono', 'text-xs', 'sm:text-[13px]'); content.classList.add('font-sans'); label.textContent = 'sans'; }
+    }
+
+    function renderLabs() {
+      document.getElementById('labsGrid').innerHTML = LABS.filter(l => state.labFilter === 'all' || l.status === state.labFilter).map(lab => {
+        const done = lab.status === 'completed';
+        return `<div class="rounded-lg border border-edge bg-panel p-4 flex items-center justify-between gap-3 glow-border"><div class="min-w-0 space-y-1"><div class="text-xs font-semibold text-ink truncate">${escapeHtml(lab.name)}</div><div class="text-[11px] text-muted">${escapeHtml(lab.track)} · <span class="text-ink/80">${escapeHtml(lab.tag)}</span></div></div><span class="shrink-0 px-2 py-0.5 rounded text-[10px] border ${done ? 'bg-emerald/15 border-emerald/35 text-emerald' : 'bg-cyber/15 border-cyber/35 text-cyber'}">${done ? 'DONE' : 'ACTIVE'}</span></div>`;
+      }).join('');
+    }
+
+    function toggleAccent() {
+      state.accent = state.accent === 'magenta' ? 'indigo' : 'magenta';
+      document.body.classList.toggle('accent-indigo', state.accent === 'indigo');
+      document.getElementById('accentLabel').textContent = state.accent;
+      renderCategoryChips(); renderPosts();
+      if (state.activePostId) updateModalBookmarkBtn();
+      showToast(`accent switched to ${state.accent}`);
+    }
+
+    function toggleScanlines() {
+      state.crt = !state.crt;
+      document.body.classList.toggle('scanlines', state.crt);
+      const stateEl = document.getElementById('crtState');
+      stateEl.textContent = state.crt ? 'on' : 'off';
+      stateEl.className = state.crt ? 'ml-1 text-emerald' : 'ml-1 text-muted';
+      showToast(`crt scanlines ${state.crt ? 'enabled' : 'disabled'}`);
+    }
+
+    function appendShellLine(html) {
+      const out = document.getElementById('terminalOutput');
+      const div = document.createElement('div'); div.innerHTML = html; out.appendChild(div); out.scrollTop = out.scrollHeight;
+    }
+
+    function initShellGreeting() {
+      document.getElementById('terminalOutput').innerHTML = '';
+      appendShellLine(`<div class="text-emerald">VileNet-sh v1.0 — connected to ~/sec.log</div>`);
+      appendShellLine(`<div class="text-muted">Type <span class="text-cyber">help</span> to list available commands.</div>`);
+    }
+
+    function runShellCommand(raw) {
+      const cmdLine = raw.trim(); if (!cmdLine) return;
+      appendShellLine(`<div><span class="text-emerald">kali@VileNet:<span class="text-amber">~</span>$</span> <span class="text-ink">${escapeHtml(cmdLine)}</span></div>`);
+      const [cmd, ...rest] = cmdLine.split(/\s+/);
+      const arg = rest.join(' ').toLowerCase();
+      switch (cmd.toLowerCase()) {
+        case 'help':
+          appendShellLine(`<div class="text-muted space-y-0.5 pl-2"><div><span class="text-cyber">ls</span> list all blog entries</div><div><span class="text-cyber">cat &lt;slug&gt;</span> open an entry in reader view</div><div><span class="text-cyber">grep &lt;word&gt;</span> filter the blog grid by keyword</div><div><span class="text-cyber">whoami</span> display host profile</div><div><span class="text-cyber">accent</span> toggle magenta / indigo theme accent</div><div><span class="text-cyber">crt</span> toggle subtle CRT scanlines</div><div><span class="text-cyber">clear</span> clear terminal output</div></div>`);
+          break;
+        case 'ls':
+          appendShellLine(`<div class="grid sm:grid-cols-2 gap-1 pl-2 text-ink">${POSTS.map(p => `<button type="button" data-shell-open="${escapeHtml(p.id)}" class="text-left hover:text-emerald underline-offset-2 hover:underline">${escapeHtml(p.slug)}</button>`).join('')}</div>`);
+          document.getElementById('terminalOutput').querySelectorAll('[data-shell-open]').forEach(btn => btn.addEventListener('click', () => { closeTerminalModal(); openPostModal(btn.dataset.shellOpen); }));
+          break;
+        case 'cat': {
+          if (!arg) { appendShellLine(`<div class="text-amber">usage: cat &lt;slug&gt; (try: ls)</div>`); break; }
+          const match = POSTS.find(p => p.slug.toLowerCase().includes(arg) || p.id.toLowerCase().includes(arg));
+          if (!match) appendShellLine(`<div class="text-red-400">cat: ${escapeHtml(arg)}: No such file</div>`);
+          else { appendShellLine(`<div class="text-emerald">opening ${escapeHtml(match.slug)}...</div>`); setTimeout(() => { closeTerminalModal(); openPostModal(match.id); }, 220); }
+          break;
+        }
+        case 'grep':
+          state.search = arg; document.getElementById('searchInput').value = arg; state.category = 'All';
+          renderCategoryChips(); renderPosts();
+          appendShellLine(`<div class="text-cyber">filter applied: "${escapeHtml(arg)}" (${getFilteredPosts().length} matches)</div>`);
+          break;
+        case 'whoami':
+          appendShellLine(`<div class="text-muted pl-2">user: <span class="text-ink">Shoshana Abernethy (VileSho)</span><br>host: <span class="text-amber">kali@VileNet</span><br>focus: <span class="text-emerald">DFIR · SOC / SIEM · Network · Local Tooling</span></div>`);
+          break;
+        case 'accent': toggleAccent(); appendShellLine(`<div class="text-muted">primary accent → <span class="accent-text">${state.accent}</span></div>`); break;
+        case 'crt': toggleScanlines(); appendShellLine(`<div class="text-muted">crt scanlines → <span class="text-ink">${state.crt ? 'on' : 'off'}</span></div>`); break;
+        case 'clear': document.getElementById('terminalOutput').innerHTML = ''; break;
+        default: appendShellLine(`<div class="text-red-400">zsh: command not found: ${escapeHtml(cmd)}</div>`);
+      }
+    }
+
+    function openTerminalModal() { document.getElementById('terminalModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setTimeout(() => document.getElementById('terminalInput').focus(), 50); }
+    function closeTerminalModal() { document.getElementById('terminalModal').classList.add('hidden'); document.body.style.overflow = ''; }
+    function resetAllFilters() {
+      state.category = 'All'; state.search = ''; state.onlySaved = false; state.sort = 'newest';
+      document.getElementById('searchInput').value = ''; document.getElementById('sortSelect').value = 'newest';
+      document.getElementById('bookmarkFilterBtn').className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-edge bg-panel text-muted hover:text-ink transition-colors';
+      renderCategoryChips(); renderPosts();
+    }
+    function updateClock() { document.getElementById('liveClock').textContent = new Date().toTimeString().slice(0, 8); }
+
+    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderPosts(); });
+    document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderPosts(); });
+    document.getElementById('bookmarkFilterBtn').addEventListener('click', e => {
+      state.onlySaved = !state.onlySaved;
+      e.currentTarget.className = state.onlySaved ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border accent-bg-soft transition-colors' : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-edge bg-panel text-muted hover:text-ink transition-colors';
+      renderPosts();
+    });
+    document.getElementById('clearFiltersBtn').addEventListener('click', resetAllFilters);
+    document.getElementById('emptyResetBtn').addEventListener('click', resetAllFilters);
+    document.querySelectorAll('.lab-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.labFilter = btn.dataset.labFilter;
+      document.querySelectorAll('.lab-filter-btn').forEach(b => { b.className = b.dataset.labFilter === state.labFilter ? 'lab-filter-btn px-2.5 py-1 rounded border accent-bg-soft' : 'lab-filter-btn px-2.5 py-1 rounded border border-edge bg-panel text-muted hover:text-ink'; });
+      renderLabs();
+    }));
+    document.getElementById('toggleAccentBtn').addEventListener('click', toggleAccent);
+    document.getElementById('toggleScanlinesBtn').addEventListener('click', toggleScanlines);
+    document.getElementById('mobileScanlinesBtn').addEventListener('click', () => { toggleScanlines(); document.getElementById('mobileMenu').classList.add('hidden'); });
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('mobileMenu').classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => document.getElementById('mobileMenu').classList.add('hidden')));
+    document.getElementById('closeModalBtn').addEventListener('click', closePostModal);
+    document.getElementById('articleModal').addEventListener('click', e => { if (e.target.id === 'articleModal') closePostModal(); });
+    document.getElementById('modalBookmarkBtn').addEventListener('click', () => { if (state.activePostId) toggleBookmark(state.activePostId); });
+    document.getElementById('modalFontToggle').addEventListener('click', () => { state.modalFont = state.modalFont === 'sans' ? 'mono' : 'sans'; applyModalFont(); });
+    document.getElementById('prevPostBtn').addEventListener('click', () => { const i = POSTS.findIndex(p => p.id === state.activePostId); if (i > 0) openPostModal(POSTS[i - 1].id); });
+    document.getElementById('nextPostBtn').addEventListener('click', () => { const i = POSTS.findIndex(p => p.id === state.activePostId); if (i >= 0 && i < POSTS.length - 1) openPostModal(POSTS[i + 1].id); });
+    document.getElementById('openTerminalBtn').addEventListener('click', openTerminalModal);
+    document.getElementById('heroTerminalBtn').addEventListener('click', openTerminalModal);
+    document.getElementById('closeTerminalBtn').addEventListener('click', closeTerminalModal);
+    document.getElementById('terminalModal').addEventListener('click', e => { if (e.target.id === 'terminalModal') closeTerminalModal(); });
+    document.getElementById('terminalForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('terminalInput'); runShellCommand(i.value); i.value = ''; });
+    document.querySelectorAll('.quick-cmd').forEach(btn => btn.addEventListener('click', () => runShellCommand(btn.dataset.cmd)));
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const tm = document.getElementById('terminalModal'); tm.classList.contains('hidden') ? openTerminalModal() : closeTerminalModal(); }
+      else if (e.key === 'Escape') { if (!document.getElementById('articleModal').classList.contains('hidden')) closePostModal(); if (!document.getElementById('terminalModal').classList.contains('hidden')) closeTerminalModal(); }
+    });
+
+    updateClock(); setInterval(updateClock, 1000);
+    renderStats(); renderCategoryChips(); renderPosts(); renderLabs(); initShellGreeting();
+  </script>
+</body>
+</html>

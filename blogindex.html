@@ -85,4 +85,299 @@
       background-size:
         100% 100%,
         100% 100%,
-        100% 100
+        100% 100%,
+        40px 40px,
+        40px 40px;
+      background-attachment: fixed;
+      color: var(--text-ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.scanlines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(10, 14, 20, 0) 0px,
+        rgba(10, 14, 20, 0) 2px,
+        rgba(0, 0, 0, 0.14) 3px
+      );
+      opacity: 0.45;
+    }
+
+    body.accent-indigo {
+      --accent-primary: #818cf8;
+      --accent-secondary: #ec4899;
+    }
+
+    body:not(.accent-indigo) {
+      --accent-primary: #ec4899;
+      --accent-secondary: #818cf8;
+    }
+
+    .glow-border {
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .glow-border:hover {
+      border-color: var(--accent-primary);
+      box-shadow:
+        0 0 0 1px rgba(236, 72, 153, 0.22),
+        0 8px 28px rgba(99, 102, 241, 0.12);
+    }
+
+    .tag-filter.active {
+      background-color: rgba(236, 72, 153, 0.16);
+      border-color: #ec4899;
+      color: #f4f0fa;
+    }
+
+    details > summary {
+      list-style: none;
+    }
+
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-emerald/30 selection:text-ink">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- Header -->
+    <header class="mb-10 border-b border-edge pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs text-emerald tracking-widest uppercase mb-2">
+          kali@VileNet:~/blog$ ls -la
+        </p>
+        <h1 class="font-mono text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+          VileNet <span class="text-cyber">//</span> Field Notes &amp; Docs
+        </h1>
+        <p class="text-sm text-muted mt-1">
+          Cybersecurity labs, detection engineering, OSINT write-ups, and practical documentation by Shoshana Abernethy (VileSho).
+        </p>
+      </div>
+      <div class="flex items-center gap-3 font-mono text-xs">
+        <a href="../index.html" class="px-3 py-1.5 rounded border border-edge bg-panel hover:border-cyber text-muted hover:text-ink transition-colors">
+          &lt;- PORTFOLIO
+        </a>
+        <button type="button" id="toggle-scanlines" class="px-3 py-1.5 rounded border border-edge bg-panel hover:border-emerald text-muted hover:text-ink transition-colors">
+          SCANLINES
+        </button>
+      </div>
+    </header>
+
+    <!-- Category Filter Bar -->
+    <nav class="flex flex-wrap gap-2 mb-8 font-mono text-xs" aria-label="Filter posts by category">
+      <button type="button" class="tag-filter active px-3 py-1.5 rounded border border-edge bg-panel text-muted hover:text-ink transition-colors" data-filter="all">
+        ALL
+      </button>
+      <button type="button" class="tag-filter px-3 py-1.5 rounded border border-edge bg-panel text-muted hover:text-ink transition-colors" data-filter="documentation">
+        DOCUMENTATION
+      </button>
+      <button type="button" class="tag-filter px-3 py-1.5 rounded border border-edge bg-panel text-muted hover:text-ink transition-colors" data-filter="labs">
+        LABS
+      </button>
+      <button type="button" class="tag-filter px-3 py-1.5 rounded border border-edge bg-panel text-muted hover:text-ink transition-colors" data-filter="osint">
+        OSINT
+      </button>
+    </nav>
+
+    <!-- Posts Feed -->
+    <main class="space-y-6" id="posts-feed">
+
+      <!-- Documentation Post: Incident Handler's Journal Guide -->
+      <article class="glow-border bg-panel border border-edge border-l-4 border-l-amber rounded-lg p-6" data-category="documentation" id="doc-incident-journal">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 font-mono text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-amber/10 text-amber border border-amber/40 font-bold tracking-wider">
+              DOCUMENTATION
+            </span>
+          </div>
+          <span class="text-muted">2026-12-23 // VileSho</span>
+        </div>
+
+        <h2 class="font-mono text-xl font-bold text-ink mb-2">
+          How to Write an Incident Handler's Journal That Actually Helps
+        </h2>
+        <p class="text-sm text-muted leading-relaxed mb-4">
+          Without the corporate fluff — a practical guide to logging the 5 W's, NIST IR phases, tool queries, and post-lab reflections.
+        </p>
+
+        <details class="group">
+          <summary class="cursor-pointer font-mono text-xs font-semibold text-cyber hover:text-emerald transition-colors select-none inline-flex items-center gap-2">
+            <span class="group-open:hidden">[ + ] READ FULL GUIDE &amp; GRAB TEMPLATE</span>
+            <span class="hidden group-open:inline">[ - ] COLLAPSE GUIDE</span>
+          </summary>
+
+          <div class="mt-5 pt-5 border-t border-dashed border-edge space-y-5 text-sm text-ink/90 leading-relaxed">
+            <p>
+              When I first started running packet captures and spinning up vulnerable VMs in my homelab, I hated taking notes. Early logs looked like: <em class="text-muted">"Saw weird traffic. Blocked IP. Fixed."</em> Then you hit a multi-stage intrusion across three endpoints, two subnets, and four hours of noisy PCAPs—and you end up running the exact same queries twice.
+            </p>
+            <p>
+              Clean documentation is a force multiplier. During live triage, it keeps alert fatigue from wrecking your timeline. Later, in your GitHub portfolio, it proves you follow a repeatable investigative methodology.
+            </p>
+
+            <div>
+              <h3 class="font-mono text-sm font-bold text-emerald mb-2">01 // The Core Skeleton</h3>
+              <ul class="list-disc list-inside space-y-1.5 text-muted">
+                <li><strong class="text-ink">Date &amp; Timestamp (UTC):</strong> Always log in UTC so firewall logs, Windows Event Logs, and PCAPs stay aligned.</li>
+                <li><strong class="text-ink">Entry Number:</strong> Sequential IDs (<code class="font-mono text-xs bg-panel2 text-amber px-1.5 py-0.5 rounded">Entry #001</code>, <code class="font-mono text-xs bg-panel2 text-amber px-1.5 py-0.5 rounded">#002</code>) so you can cross-reference pivots cleanly.</li>
+                <li><strong class="text-ink">Brief Description (20–50 words):</strong> Two to three tight sentences. If it's longer, split the action into a second entry.</li>
+                <li><strong class="text-ink">NIST SP 800-61 Phase:</strong> Tag every entry with <em>Preparation</em>, <em>Detection &amp; Analysis</em>, <em>Containment, Eradication &amp; Recovery</em>, or <em>Post-Incident Activity</em>.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="font-mono text-sm font-bold text-emerald mb-2">02 // Mastering the 5 W's</h3>
+              <div class="overflow-x-auto rounded border border-edge">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead class="bg-panel2 text-ink font-mono">
+                    <tr>
+                      <th class="p-3 border-b border-edge">Dimension</th>
+                      <th class="p-3 border-b border-edge">Vague (Avoid)</th>
+                      <th class="p-3 border-b border-edge">Useful Analyst Entry (Write This)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-edge text-muted">
+                    <tr>
+                      <td class="p-3 font-mono text-ink font-semibold">Who</td>
+                      <td class="p-3">"A user clicked a bad link."</td>
+                      <td class="p-3">Standard domain user <code class="text-amber">j.doe</code> executed <code class="text-amber">invoice_2025.pdf.exe</code> under user context.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-mono text-ink font-semibold">What</td>
+                      <td class="p-3">"Suspicious PowerShell ran."</td>
+                      <td class="p-3"><code class="text-amber">powershell.exe</code> (PID 4812) spawned from <code class="text-amber">winword.exe</code> (PID 3104) with <code class="text-amber">-EncodedCommand</code>.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-mono text-ink font-semibold">When</td>
+                      <td class="p-3">"This morning around 9."</td>
+                      <td class="p-3">Initial execution at <code class="text-amber">2025-05-14T09:14:22Z</code>; C2 beacon observed 18s later.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-mono text-ink font-semibold">Where</td>
+                      <td class="p-3">"Malware from external IP."</td>
+                      <td class="p-3"><code class="text-amber">WKSTN-FIN-04</code> (<code class="text-amber">10.20.4.118</code>) &rarr; <code class="text-amber">198.51.100.42:443</code> via <code class="text-amber">FW-EDGE-01</code>.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-mono text-ink font-semibold">Why</td>
+                      <td class="p-3">"Isolated because it looked bad."</td>
+                      <td class="p-3">EDR network containment to stop lateral SMB movement while preserving volatile memory.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-mono text-sm font-bold text-emerald mb-2">03 // Log Tools With Purpose &amp; Output</h3>
+              <p class="text-muted mb-2">
+                Don't just name-drop tools. Document <strong class="text-ink">the exact tool</strong>, <strong class="text-ink">your filter/query</strong>, and <strong class="text-ink">the actionable output</strong>:
+              </p>
+              <ul class="list-disc list-inside space-y-1.5 text-muted">
+                <li><strong class="text-ink">Wireshark / tcpdump:</strong> Log the display filter (e.g., <code class="font-mono text-xs bg-panel2 text-amber px-1.5 py-0.5 rounded">http.request.method == "POST" &amp;&amp; ip.src == 10.20.4.118</code>) and what payload/size it isolated.</li>
+                <li><strong class="text-ink">Suricata:</strong> Reference the exact SID and alert trigger (e.g., <code class="font-mono text-xs bg-panel2 text-amber px-1.5 py-0.5 rounded">SID 2024897</code>) from <code class="font-mono text-xs bg-panel2 text-amber px-1.5 py-0.5 rounded">fast.log</code> or <code class="font-mono text-xs bg-panel2 text-amber px-1.5 py-0.5 rounded">eve.json</code>.</li>
+                <li><strong class="text-ink">Splunk SPL / Google SecOps UDM:</strong> Paste the exact query so another analyst can reproduce the result.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="font-mono text-sm font-bold text-emerald mb-2">04 // Reflections That Show Growth</h3>
+              <ol class="list-decimal list-inside space-y-1 text-muted">
+                <li><strong class="text-ink">Where did I waste time or hit a dead end?</strong></li>
+                <li><strong class="text-ink">What artifact gave me the clearest breakthrough?</strong></li>
+                <li><strong class="text-ink">What detection or hardening rule would have caught this earlier?</strong></li>
+              </ol>
+            </div>
+
+            <div>
+              <h3 class="font-mono text-sm font-bold text-emerald mb-2">05 // Copy-Ready Entry Template</h3>
+              <div class="relative bg-void border border-edge rounded p-4 pt-10 overflow-x-auto">
+                <button type="button" onclick="copyJournalTemplate(this)" class="absolute top-2 right-2 font-mono text-[11px] font-bold px-2.5 py-1 rounded bg-panel2 border border-edge text-emerald hover:border-emerald transition-colors">
+                  COPY TEMPLATE
+                </button>
+                <pre id="journal-template-code" class="font-mono text-xs text-ink/90 leading-relaxed"><code>====================================================================
+ENTRY #: [e.g., Entry #001]
+DATE / TIME (UTC): [YYYY-MM-DD HH:MM:SS UTC]
+NIST IR PHASE: [Preparation | Detection &amp; Analysis | Containment, Eradication &amp; Recovery | Post-Incident Activity]
+====================================================================
+
+BRIEF DESCRIPTION (20-50 words):
+[Concise summary of the observation, investigative step, or containment action taken.]
+
+THE 5 W'S BREAKDOWN:
+- Who (User / Account / Service):
+- What (Process / File / Alert / Action):
+- When (Exact Event Timestamp UTC):
+- Where (Source Host/IP -&gt; Destination Host/IP &amp; Port):
+- Why (Investigative Hypothesis or Operational Justification):
+
+TOOLS, QUERIES &amp; EVIDENCE:
+- Tool Used: [e.g., Wireshark, Splunk, Google SecOps, Suricata]
+- Filter / Query / Command:
+  [Paste exact SPL, UDM, YARA-L, or CLI command here]
+- Key Output / Artifacts Collected:
+  [Hashes, PCAP filenames, PIDs, Event IDs, or behavioral findings]
+
+NEXT PIVOT / ACTION ITEM:
+[What are you checking next based on this finding?]
+--------------------------------------------------------------------</code></pre>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-14 pt-6 border-t border-edge font-mono text-xs text-muted flex flex-col sm:flex-row justify-between gap-2">
+      <span>// VileNet — VileSho.github.io</span>
+      <span>Harrisburg, PA &bull; Built for dark-mode field notes</span>
+    </footer>
+  </div>
+
+  <script>
+    // Copy Template button
+    function copyJournalTemplate(btn) {
+      const text = document.getElementById('journal-template-code').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.innerText;
+        btn.innerText = 'COPIED!';
+        setTimeout(() => { btn.innerText = original; }, 1800);
+      });
+    }
+
+    // Category filter bar
+    document.querySelectorAll('.tag-filter').forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter;
+        document.querySelectorAll('.tag-filter').forEach((b) => b.classList.remove('active'));
+        button.classList.add('active');
+
+        document.querySelectorAll('#posts-feed > article').forEach((card) => {
+          const match = filter === 'all' || card.dataset.category === filter;
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+
+    // Optional CRT scanline toggle
+    const scanlineBtn = document.getElementById('toggle-scanlines');
+    if (scanlineBtn) {
+      scanlineBtn.addEventListener('click', () => {
+        document.body.classList.toggle('scanlines');
+      });
+    }
+  </script>
+</body>
+</html>
